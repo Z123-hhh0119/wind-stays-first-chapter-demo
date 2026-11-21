@@ -684,11 +684,7 @@ const Engine = (function () {
 	Engine.load = function (basePath, size) {
 		if (loadPromise == null) {
 			loadPath = basePath;
-			loadPromise = fetch(`${loadPath}.wasm.gz`).then(function (response) {
-                if (!response.ok) throw new Error(`Failed loading compressed engine '${loadPath}.wasm.gz'`);
-                if (typeof DecompressionStream === 'undefined') throw new Error('Please use a recent Chrome, Edge, Firefox or Safari browser.');
-                return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {headers: [['content-type', 'application/wasm']]});
-            });
+			loadPromise = preloader.loadPromise(`${loadPath}.wasm`, size, true);
 			requestAnimationFrame(preloader.animateProgress);
 		}
 		return loadPromise;
