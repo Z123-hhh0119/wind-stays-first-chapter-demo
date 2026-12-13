@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>停在原地的风 第一关交互原型</title>
+		<title>停在原地的风 · 第一关试玩</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -98,10 +98,12 @@ const originalFetch = window.fetch.bind(window);
 window.fetch = async function(input, init) {
   const url = typeof input === 'string' ? input : input.url;
   if (url && /(?:^|\/)index\.pck(?:[?#]|$)/.test(url)) {
-    const responses = await Promise.all([0,1,2].map(i => originalFetch('pack-v186-' + i + '.bin')));
-    if (responses.some(r => !r.ok)) throw new Error('Game data download failed');
-    const parts = await Promise.all(responses.map(r => r.arrayBuffer()));
-    return new Response(new Blob(parts), {headers: {'Content-Type':'application/octet-stream','Content-Length':'134168344'}});
+    const responses = await Promise.all([0, 1, 2, 3, 4, 5].map(i => originalFetch('pack-v191-' + i + '.bin')));
+    if (responses.some(r => !r.ok)) throw new Error('游戏资源下载失败，请刷新重试');
+    const parts = await Promise.all(responses.map(r => r.blob()));
+    const data = new Blob(parts, {type:'application/octet-stream'});
+    if (data.size !== 255643468) throw new Error('游戏资源不完整，请刷新重试');
+    return new Response(data, {headers:{'Content-Length':String(data.size)}});
   }
   return originalFetch(input, init);
 };
@@ -124,7 +126,7 @@ window.fetch = async function(input, init) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":134168344,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":255643468,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
